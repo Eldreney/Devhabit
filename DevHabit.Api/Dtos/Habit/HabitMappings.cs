@@ -1,10 +1,47 @@
 ﻿using DevHabit.Api.Entities;
 using DevHabit.Api.Enums;
+using DevHabit.Api.Services;
+
 
 namespace DevHabit.Api.Dtos.Habit;
 
 internal static class HabitMappings
 {
+
+    public static readonly SortMappingDefinition<HabitDto, Entities.Habit> SortMapping = new()
+    {
+        Mappings =
+        [
+            new SortMapping(nameof(HabitDto.Name), nameof(Entities.Habit.Name)),
+            new SortMapping(nameof(HabitDto.Description), nameof(Entities.Habit.Description)),
+            new SortMapping(nameof(HabitDto.Type), nameof(Entities.Habit.Type)),
+
+            new SortMapping(
+                $"{nameof(HabitDto.Frequency)}.{nameof(FrequencyDto.FrequencyType)}",
+                $"{nameof(Entities.Habit.Frequency)}.{nameof(Frequency.FrequencyType)}"),
+
+            new SortMapping(
+                $"{nameof(HabitDto.Frequency)}.{nameof(FrequencyDto.TimePerPeriod)}",
+                $"{nameof(Entities.Habit.Frequency)}.{nameof(Frequency.TimePerPeriod)}"),
+
+            new SortMapping(
+                $"{nameof(HabitDto.Target)}.{nameof(TargetDto.Value)}",
+                $"{nameof(Entities.Habit.Target)}.{nameof(Target.Value)}"),
+
+            new SortMapping(
+                $"{nameof(HabitDto.Target)}.{nameof(TargetDto.Unit)}",
+                $"{nameof(Entities.Habit.Target)}.{nameof(Target.Unit)}"),
+
+            new SortMapping(nameof(HabitDto.Status), nameof(Entities.Habit.Status)),
+            new SortMapping(nameof(HabitDto.EndDate), nameof(Entities.Habit.EndDate)),
+            new SortMapping(nameof(HabitDto.CreatedAtUtc), nameof(Entities.Habit.CreatedAtUtc)),
+            new SortMapping(nameof(HabitDto.UpdatedAtUtc), nameof(Entities.Habit.UpdatedAtUtc)),
+            new SortMapping(nameof(HabitDto.LastCompletedAtUtc), nameof(Entities.Habit.LastCompletedAtUtc))
+        ]
+    };
+    
+    
+    
 
     public static HabitDto ToDto(this Entities.Habit habit)
     =>  new HabitDto()

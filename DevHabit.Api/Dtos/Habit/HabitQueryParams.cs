@@ -11,5 +11,7 @@ public sealed class HabitQueryParams
     public HabitType? habitType { get; init; }
 
     public HabitStatus? habitStatus {get; init; }
+    
+    public string? Sort {get; init; }
 
 }

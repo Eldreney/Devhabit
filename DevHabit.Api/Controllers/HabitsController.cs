@@ -8,6 +8,9 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Dynamic.Core;
+using DevHabit.Api.Services;
+
 
 namespace DevHabit.Api.Controllers;
 
@@ -19,13 +22,20 @@ namespace DevHabit.Api.Controllers;
 
         [HttpGet]
         public async Task<ActionResult<HabitCollectionDto<List<HabitDto>>>> GetHabits(
-            [FromQuery] HabitQueryParams  habitQueryParams
+            [FromQuery] HabitQueryParams  habitQueryParams,SortMappingProvider sortMappingProvider
            )
         {
+
+            if (!sortMappingProvider.ValidateMappings<HabitDto, Habit>(habitQueryParams.Sort))
+            {
+                return Problem(statusCode: StatusCodes.Status400BadRequest,detail: $"The provider sort parameter isn't valid: '{habitQueryParams.Sort}'");
+            }
+
 
             habitQueryParams.search = habitQueryParams.search?.Trim();
             
             IQueryable<Habit> query = dbContext.Habits.AsNoTracking();
+            
             
             if (!string.IsNullOrWhiteSpace(habitQueryParams.search))
             {
@@ -45,8 +55,11 @@ namespace DevHabit.Api.Controllers;
             {
                 query = query.Where(h => h.Status == habitQueryParams.habitStatus.Value);
             }
+
+            SortMapping[] sortMapping = sortMappingProvider.GetMappings<HabitDto, Habit>();
             
             List<HabitDto> habits = await query
+                .ApplySort(habitQueryParams.Sort, sortMapping)
                 .Select(HabitQueries.ProjectToDto())
                 .ToListAsync();
 
